@@ -1,24 +1,382 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Customer Segmentation</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css')}}">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-iYQeCzEYFbKjA/T2uDLTpkwGzCiq6soy8tYaI1GyVh/UjpbCx/TYkiZhlZB6+fzT" crossorigin="anonymous">
-  </head>
-  <body>
-    <nav class="navbar navbar-light bg-light static-top">
-        <div class="container-fluid">
-           <a class="navbar-brand" href="https://ineuron.ai"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIkAAAAlCAMAAABBJDpuAAAAVFBMVEX/fgD/iQA7NzIyMjMnNYInNYEnNYInNYEzMzInNYQnNYETJzsnNYIwN1wxMjNoTis4O1YrNm0xOF47PE9DP0dEQEVpTVkAJJ4nNYEOLJHJbiAzMzOmmmHRAAAAFnRSTlOh/vu+986oen9fP2UqEzQkFAIDAAEEILVBJQAAA3FJREFUWMPNmO2WoyAMQG0VBARtdVRs3/89NwkgaF1rd2aOm18tIrnkgwSz7n+R7LcV1ELkeS7E7VySRlyfQXJhTiO55c+liP4cEuH1X8E7gaV+S3Jv2zYZ/Vr+/Sdx2vP6doc/fSPcf/GOpLSFVXFUW8t+giRP47TOd60yk1hbxIhSP0ACKPWrvw7YBIT/lcQY84G3Wk17ugWQfg5UsQJpjflKSLQi7xTWyk0SXTJ4VnB5D1yccxmp4Z+mX5KGNS+SPXVNll0ulyxL0wYmloBB6zL/MpCoAgjAJiUM6w0SboMwPUdRogvNKcNM3smFdRvEcJJkKcflQa+X0pNIfBGW0zKqjyQtw4VLKQlI7ZLgdrRNSZDjMQx2GB4pCkxkCrfGWUTJ0Egan6muCHgJCUwtnCk0mrJ9Q8K5LUqtdSfynkAedhynaRqngVDaXLiJEAzkFkM71IuIlWRYtSQpbXSZDvQ7JPCei9brs+oaABkn74LRIkpFaVxGnzjvIxTYREOoEwn5r01JTDRTcO87Eu3zNUeTPKZpjrIRrNIDCjzALbPk7LJMIokOEQu2K7yKQAKvFDF9pVe0R+LGb7h1MMkw2ijjA/1zhSfSphvEAChXJEhAqwYStIJWXnTpvbdH4hTUwSQ2JRmQpILDLYbB7J41SYiLcNozu5Z3JMo7RxBJahI7WSRByCMkqJt9hySESbVJcvmARJGFExJmdBSl2oM2+T4JLWfgaGFptizlPUm1FydHSdyZ7UnS4ySph2kS0kJrkvr5NJg7dnrJnfxgxPozRPGtkyPNOxtaiDvbIAF9L+5B5zTI2BwlwXmM+U3zReav3o0F8oUEFFZ42McDZYomOUziFmezgWyo251Uc1nyKJol7URCEvIYUEbHYaEGQi9C9egwCdVfHwiaajfjKMUcHcRacCylhWJbJDfq47EEDhYqoIWjHnwDXZPpPiChPQelLU+Cbm4w50FmYgkvFwpiWwCC/Um/SLcNElOC9RVj6qWpCiEMvRUK4zLpdKmPw8rVldy/qxjn60wLrVLWJIPLiZJRr3fsvnOHPvare+lB93tb37T20D82jqOt+zNuXhuNvNhp7X+PpHb3rvV9R5xjE2SpyCN9ffQO+GtWIZr5Xnytz4gTMIRYfys47/uJEXny/aQ/95tSUwmU+uRvSp/IHzQqZYpYrQmxAAAAAElFTkSuQmCC" /></a>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Categorizer - ML Insights</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px 20px;
+        }
+
+        .main-container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .card-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 50px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: block;
+            font-size: 0.95rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            background-color: white;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            color: white;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .info-box i {
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .cluster-badge {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card-container {
+                padding: 25px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-brain"></i> Customer Categorizer</h1>
+            <p>🚀 AI-Powered Customer Segmentation & Personality Analysis</p>
         </div>
-     </nav>
-    <section>
-        <div class="container-fluid">
-            <div class="container">
-                <form action="/" method="post">
-                    <legend>Customer Segmentation</legend>
-                    <div class="mb-3">
+
+        <!-- Form Card -->
+        <div class="card-container">
+            <!-- Info Box -->
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <strong>How it works:</strong> Fill in customer details below and our ML model will instantly categorize them!
+            </div>
+
+            <form action="/" method="post">
+                <!-- Personal Information Section -->
+                <div class="form-section-title">
+                    <i class="fas fa-user"></i> Personal Information
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Age"><i class="fas fa-birthday-cake"></i> Age</label>
+                        <input type="number" class="form-control" id="Age" name="Age" placeholder="e.g., 35" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Education"><i class="fas fa-graduation-cap"></i> Education Level</label>
+                        <select class="form-select" id="Education" name="Education" required>
+                            <option value="">-- Select Education --</option>
+                            <option value="0">Basic</option>
+                            <option value="1">2nd Cycle</option>
+                            <option value="2">Graduation</option>
+                            <option value="3">Master</option>
+                            <option value="4">PhD</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="Marital_Status"><i class="fas fa-ring"></i> Marital Status</label>
+                        <select class="form-select" id="Marital_Status" name="Marital_Status" required>
+                            <option value="">-- Select --</option>
+                            <option value="0">Single</option>
+                            <option value="1">Married</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Parental_Status"><i class="fas fa-child"></i> Has Kids?</label>
+                        <select class="form-select" id="Parental_Status" name="Parental_Status" required>
+                            <option value="">-- Select --</option>
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="Children"><i class="fas fa-children"></i> Number of Children</label>
+                        <input type="number" class="form-control" id="Children" name="Children" placeholder="e.g., 2" required>
+                    </div>
+                </div>
+
+                <!-- Financial Information Section -->
+                <div class="form-section-title">
+                    <i class="fas fa-dollar-sign"></i> Financial Information
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Income"><i class="fas fa-wallet"></i> Annual Income</label>
+                        <input type="number" class="form-control" id="Income" name="Income" placeholder="e.g., 50000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Total_Spending"><i class="fas fa-shopping-cart"></i> Total Spending</label>
+                        <input type="number" class="form-control" id="Total_Spending" name="Total_Spending" placeholder="e.g., 5000" required>
+                    </div>
+                </div>
+
+                <!-- Customer Behavior Section -->
+                <div class="form-section-title">
+                    <i class="fas fa-chart-line"></i> Customer Behavior
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Days_as_Customer"><i class="fas fa-calendar"></i> Days as Customer</label>
+                        <input type="number" class="form-control" id="Days_as_Customer" name="Days_as_Customer" placeholder="e.g., 500" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Recency"><i class="fas fa-history"></i> Days Since Last Purchase</label>
+                        <input type="number" class="form-control" id="Recency" name="Recency" placeholder="e.g., 30" required>
+                    </div>
+                </div>
+
+                <!-- Product Categories Section -->
+                <div class="form-section-title">
+                    <i class="fas fa-boxes"></i> Product Category Spending (Last 2 Years)
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Wines"><i class="fas fa-wine-glass"></i> Wines</label>
+                        <input type="number" step="0.01" class="form-control" id="Wines" name="Wines" placeholder="e.g., 500" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Fruits"><i class="fas fa-apple-alt"></i> Fruits</label>
+                        <input type="number" step="0.01" class="form-control" id="Fruits" name="Fruits" placeholder="e.g., 300" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Meat"><i class="fas fa-drumstick-bite"></i> Meat</label>
+                        <input type="number" step="0.01" class="form-control" id="Meat" name="Meat" placeholder="e.g., 800" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Fish"><i class="fas fa-fish"></i> Fish</label>
+                        <input type="number" step="0.01" class="form-control" id="Fish" name="Fish" placeholder="e.g., 400" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Sweets"><i class="fas fa-candy-cane"></i> Sweets</label>
+                        <input type="number" step="0.01" class="form-control" id="Sweets" name="Sweets" placeholder="e.g., 200" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Gold"><i class="fas fa-ring"></i> Gold</label>
+                        <input type="number" step="0.01" class="form-control" id="Gold" name="Gold" placeholder="e.g., 150" required>
+                    </div>
+                </div>
+
+                <!-- Purchase Channels Section -->
+                <div class="form-section-title">
+                    <i class="fas fa-shopping-bag"></i> Purchase Channels & Promotions
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Web"><i class="fas fa-globe"></i> Web Purchases</label>
+                        <input type="number" class="form-control" id="Web" name="Web" placeholder="e.g., 10" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Catalog"><i class="fas fa-book"></i> Catalog Purchases</label>
+                        <input type="number" class="form-control" id="Catalog" name="Catalog" placeholder="e.g., 5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Store"><i class="fas fa-store"></i> In-Store Purchases</label>
+                        <input type="number" class="form-control" id="Store" name="Store" placeholder="e.g., 15" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Discount_Purchases"><i class="fas fa-tag"></i> Discounted Purchases</label>
+                        <input type="number" class="form-control" id="Discount_Purchases" name="Discount_Purchases" placeholder="e.g., 8" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Total_Promo"><i class="fas fa-gift"></i> Promotions Accepted</label>
+                        <input type="number" class="form-control" id="Total_Promo" name="Total_Promo" placeholder="e.g., 3" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="NumWebVisitsMonth"><i class="fas fa-mouse"></i> Website Visits/Month</label>
+                        <input type="number" class="form-control" id="NumWebVisitsMonth" name="NumWebVisitsMonth" placeholder="e.g., 5" required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-magic"></i> Categorize Customer Now
+                </button>
+            </form>
+
+            <!-- Result Section (if any) -->
+            {% if context %}
+            <div class="result-section">
+                <div class="result-title">✅ Customer Categorization Result</div>
+                <div class="cluster-badge">Cluster {{ context }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; color: white; margin-top: 40px; font-size: 0.95rem;">
+            <p>⚡ Powered by Machine Learning | FastAPI + MongoDB | Real-Time Predictions</p>
+        </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
                         <label for="Age">Age</label>
                         <input type="number" class="form-control" id="Age" name="Age"  placeholder="Customer Age" required="required">
                       </div>

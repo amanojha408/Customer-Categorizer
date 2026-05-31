@@ -1,14 +1,15 @@
 from fastapi import FastAPI, Request
 from typing import Optional
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import Response, HTMLResponse
 from uvicorn import run as app_run
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
+import jinja2
 
 
 from src.pipeline.prediction_pipeline import PredictionPipeline
-from src.pipeline.train_pipeline import TrainPipeline
+# from src.pipeline.train_pipeline import TrainPipeline  # Commented out - not needed for predictions
 from src.constant.application import *
 
 import warnings
@@ -16,8 +17,10 @@ warnings.filterwarnings('ignore')
 
 app = FastAPI()
 
-
-templates = Jinja2Templates(directory='templates')
+# Initialize Jinja2 with cache disabled to fix the tuple dict key error
+loader = jinja2.FileSystemLoader('templates')
+env = jinja2.Environment(loader=loader, cache_size=0)
+templates = Jinja2Templates(directory='templates', engine=env)
 
 
 origins = ["*"]
@@ -100,12 +103,7 @@ async def trainRouteClient():
 @app.get("/")
 async def predictGetRouteClient(request: Request):
     try:
-
-        return templates.TemplateResponse(
-            "customer.html",
-            {"request": request, "context": "Rendering"},
-        )
-
+        return templates.TemplateResponse("customer.html", {"request": request, "context": None})
     except Exception as e:
         return Response(f"Error Occurred! {e}")
 
@@ -140,15 +138,8 @@ async def predictRouteClient(request: Request):
         
         prediction_pipeline = PredictionPipeline()
         predicted_cluster = prediction_pipeline.run_pipeline(input_data=input_data)
-       
         
-        # model_predictor = Customer_segmentation_Classifier()
-
-        # predicted_cluster = model_predictor.predict(customer_data_df)
-        return templates.TemplateResponse(
-            "customer.html",
-            {"request": request, "context": int(predicted_cluster[0])}
-        )
+        return templates.TemplateResponse("customer.html", {"request": request, "context": int(predicted_cluster[0])})
 
     except Exception as e:
         return {"status": False, "error": f"{e}"}
